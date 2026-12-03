@@ -57,12 +57,15 @@ counts.plot(kind="bar")
 plt.ylabel("Purchases")
 plt.show()
 
+
+#created by: Mohammed Weal Mohammed/ Id: 512394960
 data_sub = clean_df.select_dtypes(include= 'object')
 
 for i in range(0,data_sub.shape[1]):
   data_sub.iloc[: , i ] = lab.fit_transform(data_sub.iloc[:,i])
 
 print(df[["total_discount", "total_purchase_after_discount"]].head())
+
 #created by: Mohamed Yasser Mohamed Ahmed/ Id: 512394963
 #Machine Learning (Regression)
 

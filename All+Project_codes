@@ -1,1 +1,89 @@
+!pip install pandas
+
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.preprocessing import LabelEncoder
+lab = LabelEncoder()
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error
+
+df = pd.read_csv('sales.csv.csv')
+df.head()
+
+print("the number of Rows " , df.shape[0])
+print("the number of Columns " , df.shape[1])
+
+df.describe()
+
+df.dtypes
+
+df.duplicated().sum()
+
+df['card_discount_percentage'] = pd.to_numeric(df['card_discount_percentage'], errors='coerce')
+
+df.isna().sum()
+
+clean_df = df.copy()
+
+# drop the return_date column
+clean_df = clean_df.drop(columns=['return_date'], errors='ignore')
+
+# Fill missing values using the median
+clean_df['tier_discount_percentage'] = clean_df['tier_discount_percentage'].fillna(clean_df['tier_discount_percentage'].median())
+clean_df['card_discount_percentage'] = clean_df['card_discount_percentage'].fillna(clean_df['card_discount_percentage'].median())
+clean_df['loyalty_tier'] = clean_df['loyalty_tier'].fillna(clean_df['loyalty_tier'].median())
+
+clean_df= clean_df.dropna()
+
+clean_df.isna().sum()
+
+clean_df
+
+plt.hist(clean_df["age"], bins=10, edgecolor="white")
+plt.xlabel("Age")
+plt.ylabel("Customers")
+plt.show()
+
+sns.kdeplot(data=clean_df, x="total_purchase", fill=True)
+plt.show()
+
+sns.boxplot(data=clean_df, y="total_purchase")
+plt.show()
+
+counts = clean_df["payment_method"].value_counts()
+counts.plot(kind="bar")
+plt.ylabel("Purchases")
+plt.show()
+
+data_sub = clean_df.select_dtypes(include= 'object')
+
+for i in range(0,data_sub.shape[1]):
+  data_sub.iloc[: , i ] = lab.fit_transform(data_sub.iloc[:,i])
+
+print(df[["total_discount", "total_purchase_after_discount"]].head())
+#created by: Mohamed Yasser Mohamed Ahmed/ Id: 512394963
+#Machine Learning (Regression)
+
+#x => total_discount
+#y => total_purchase_after_discount
+#keep X as a 2D table for scikit-learn
+X = df[["total_discount"]]
+y = df["total_purchase_after_discount"]
+
+print(X.head())
+print(y.head())
+
+#80% of rows for training; 20% for testing
+X_train, X_test, y_train, y_test = train_test_split( X, y, test_size=0.3, random_state=42 )
+
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+predictions = model.predict(X_test)
+print(pd.DataFrame({ "Actual": y_test.values, "Predicted": predictions }).head())
+
+mae = mean_absolute_error(y_test, predictions)
+print("MAE:", round(mae, 2))
 
